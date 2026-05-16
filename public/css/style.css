@@ -1,0 +1,376 @@
+/* ─────────────────────────────────────────────
+   Shaker — Cocktail Finder
+   Aesthetic: Art Deco editorial, warm amber & ink
+   Fonts: Playfair Display (display) + DM Sans (body) + DM Mono (labels)
+───────────────────────────────────────────── */
+
+/* ── Tokens ── */
+:root {
+  --ink:       #1a1007;
+  --parchment: #f5ede0;
+  --cream:     #fdf8f2;
+  --amber:     #c8722a;
+  --gold:      #d4a843;
+  --rust:      #8b3a1e;
+  --muted:     #7a6552;
+  --border:    rgba(200, 114, 42, 0.25);
+  --shadow:    0 8px 40px rgba(26,16,7,0.12);
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body:    "DM Sans", sans-serif;
+  --font-mono:    "DM Mono", monospace;
+
+  --radius: 4px;
+  --max-w: 1100px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  /* Art deco grain texture */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 70% -10%, rgba(212,168,67,0.08) 0%, transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='4' height='4' fill='%23f5ede0'/%3E%3Crect x='0' y='0' width='1' height='1' fill='%23e0d3c0' opacity='0.4'/%3E%3C/svg%3E");
+}
+
+/* ── Header ── */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.2rem 2.5rem;
+  background: var(--ink);
+  border-bottom: 3px solid var(--amber);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-wrap: wrap;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logo-icon { font-size: 1.6rem; }
+.logo-text {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* ── Search Form ── */
+.search-form {
+  display: flex;
+  flex: 1;
+  max-width: 520px;
+  gap: 0;
+  border: 1.5px solid var(--amber);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.search-input {
+  flex: 1;
+  padding: 0.6rem 1rem;
+  background: rgba(255,255,255,0.07);
+  border: none;
+  color: var(--parchment);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus { background: rgba(255,255,255,0.12); }
+
+.search-btn {
+  padding: 0.6rem 1.2rem;
+  background: var(--amber);
+  border: none;
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.search-btn:hover { background: var(--rust); }
+
+/* ── Random Button ── */
+.btn-random {
+  padding: 0.55rem 1.2rem;
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.btn-random:hover {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ── Main ── */
+.main {
+  flex: 1;
+  max-width: var(--max-w);
+  width: 100%;
+  margin: 0 auto;
+  padding: 3rem 2rem 4rem;
+}
+
+/* ── Error Card ── */
+.error-card {
+  text-align: center;
+  padding: 4rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.error-icon { font-size: 4rem; }
+.error-msg {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--muted);
+  max-width: 400px;
+}
+
+/* ── Cocktail Layout ── */
+.cocktail-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+/* ── Image Column ── */
+.cocktail-image-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  position: sticky;
+  top: 90px;
+}
+
+.image-frame {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(212,168,67,0.1);
+  background: var(--parchment);
+  aspect-ratio: 1;
+  position: relative;
+}
+.image-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 60%, rgba(26,16,7,0.4));
+  pointer-events: none;
+}
+.cocktail-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.image-frame:hover .cocktail-img { transform: scale(1.03); }
+
+/* ── Meta badges ── */
+.cocktail-meta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.75rem;
+  border-radius: 2px;
+}
+.badge--alcohol  { background: var(--amber); color: #fff; }
+.badge--non      { background: #4a8c5c; color: #fff; }
+.badge--category { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+
+.glass-label {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+}
+
+/* ── Content Column ── */
+.cocktail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.8rem;
+  padding-top: 0.5rem;
+}
+
+.cocktail-name {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(to right, var(--amber), transparent);
+  margin: 0;
+}
+
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 0.8rem;
+}
+
+/* ── Ingredients ── */
+.ingredients-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.ingredient-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed var(--border);
+}
+.ingredient-measure {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--amber);
+  min-width: 100px;
+  flex-shrink: 0;
+}
+.ingredient-name {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+/* ── Instructions ── */
+.instructions {
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: #3a2c1e;
+  max-width: 60ch;
+}
+
+/* ── Other Results ── */
+.other-results {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.other-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  width: 100px;
+  transition: transform 0.2s;
+}
+.other-card:hover { transform: translateY(-3px); }
+.other-card img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.other-card span {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* ── Footer ── */
+.site-footer {
+  background: var(--ink);
+  color: var(--muted);
+  text-align: center;
+  padding: 1.2rem;
+  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  border-top: 1px solid rgba(200,114,42,0.2);
+}
+.site-footer a {
+  color: var(--gold);
+  text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .site-header { padding: 1rem 1.2rem; }
+  .search-form { max-width: 100%; flex: unset; width: 100%; order: 3; }
+
+  .cocktail-layout {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .cocktail-image-col {
+    position: static;
+    max-width: 320px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .main { padding: 2rem 1.2rem; }
+}
+
+/* ── Entrance animation ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.cocktail-layout {
+  animation: fadeUp 0.5s ease both;
+}
+.cocktail-image-col { animation-delay: 0.05s; }
+.cocktail-content   { animation-delay: 0.15s; }

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= cocktail ? cocktail.name : "Cocktail Finder" %> — Shaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <a href="/" class="logo">
+      <span class="logo-icon">🍹</span>
+      <span class="logo-text">Shaker</span>
+    </a>
+
+    <form class="search-form" action="/search" method="GET">
+      <input
+        class="search-input"
+        type="text"
+        name="q"
+        placeholder="Search cocktails…"
+        value="<%= query %>"
+        autocomplete="off"
+      />
+      <button class="search-btn" type="submit">Search</button>
+    </form>
+
+    <a href="/random" class="btn-random">Surprise me ✦</a>
+  </header>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <% if (error) { %>
+      <!-- Error state -->
+      <div class="error-card">
+        <p class="error-icon">🥃</p>
+        <p class="error-msg"><%= error %></p>
+        <a href="/" class="btn-random" style="margin-top:1.5rem;">Back to home</a>
+      </div>
+
+    <% } else if (cocktail) { %>
+
+      <!-- ── Cocktail Card ── -->
+      <div class="cocktail-layout">
+
+        <!-- Left: image + meta -->
+        <aside class="cocktail-image-col">
+          <div class="image-frame">
+            <img
+              class="cocktail-img"
+              src="<%= cocktail.thumb %>/preview"
+              alt="<%= cocktail.name %>"
+              loading="lazy"
+            />
+          </div>
+
+          <div class="cocktail-meta">
+            <% if (cocktail.alcoholic) { %>
+              <span class="badge badge--<%= cocktail.alcoholic === 'Alcoholic' ? 'alcohol' : 'non' %>">
+                <%= cocktail.alcoholic %>
+              </span>
+            <% } %>
+            <% if (cocktail.category) { %>
+              <span class="badge badge--category"><%= cocktail.category %></span>
+            <% } %>
+          </div>
+
+          <% if (cocktail.glass) { %>
+            <p class="glass-label">Served in a <strong><%= cocktail.glass %></strong></p>
+          <% } %>
+
+          <% if (cocktail.tags.length > 0) { %>
+            <div class="tags">
+              <% cocktail.tags.forEach(tag => { %>
+                <span class="tag">#<%= tag.trim() %></span>
+              <% }); %>
+            </div>
+          <% } %>
+        </aside>
+
+        <!-- Right: name + ingredients + instructions -->
+        <section class="cocktail-content">
+          <h1 class="cocktail-name"><%= cocktail.name %></h1>
+
+          <div class="divider"></div>
+
+          <h2 class="section-title">Ingredients</h2>
+          <ul class="ingredients-list">
+            <% cocktail.ingredients.forEach(ing => { %>
+              <li class="ingredient-item">
+                <span class="ingredient-measure"><%= ing.measure %></span>
+                <span class="ingredient-name"><%= ing.name %></span>
+              </li>
+            <% }); %>
+          </ul>
+
+          <div class="divider"></div>
+
+          <h2 class="section-title">Instructions</h2>
+          <p class="instructions"><%= cocktail.instructions %></p>
+
+          <!-- Other search results -->
+          <% if (cocktail.otherResults && cocktail.otherResults.length > 0) { %>
+            <div class="divider"></div>
+            <h2 class="section-title">Also found</h2>
+            <div class="other-results">
+              <% cocktail.otherResults.forEach(other => { %>
+                <a class="other-card" href="/cocktail/<%= other.id %>">
+                  <img src="<%= other.thumb %>/preview" alt="<%= other.name %>" />
+                  <span><%= other.name %></span>
+                </a>
+              <% }); %>
+            </div>
+          <% } %>
+
+        </section>
+
+      </div>
+
+    <% } %>
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <p>Data from <a href="https://www.thecocktaildb.com/" target="_blank" rel="noopener">TheCocktailDB</a> · Built with Express, Axios & EJS</p>
+  </footer>
+
+</body>
+</html>
